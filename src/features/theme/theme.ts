@@ -438,6 +438,32 @@ function getThemedComponents(theme: Theme): ThemeOptions {
         defaultProps: {
           enableColorScheme: true,
         },
+        styleOverrides: {
+          "*": {
+            scrollbarWidth: "thin",
+            scrollbarColor: isDark
+              ? `${theme.palette.primaryDark[500]} transparent`
+              : `${theme.palette.grey[300]} transparent`,
+          },
+          "*::-webkit-scrollbar": {
+            width: 6,
+            height: 6,
+          },
+          "*::-webkit-scrollbar-track": {
+            background: "transparent",
+          },
+          "*::-webkit-scrollbar-thumb": {
+            borderRadius: 999,
+            backgroundColor: isDark
+              ? theme.palette.primaryDark[500]
+              : theme.palette.grey[300],
+          },
+          "*::-webkit-scrollbar-thumb:hover": {
+            backgroundColor: isDark
+              ? theme.palette.primaryDark[400]
+              : theme.palette.grey[400],
+          },
+        },
       },
     },
   };

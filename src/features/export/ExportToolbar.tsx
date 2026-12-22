@@ -67,48 +67,46 @@ export function ExportToolbar({ title, mocPaperDto }: ExportToolbarProps) {
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: 1.5,
         px: 2,
         py: 1,
         borderBottom: 1,
         borderColor: "divider",
         position: "sticky",
-        top: 0,
+        top: 56,
         zIndex: 1,
         bgcolor: "background.default",
       }}
     >
-      <Typography
-        variant="subtitle2"
-        color="text.secondary"
-        noWrap
-        sx={{ mr: 2 }}
-      >
+      <Typography variant="subtitle2" color="text.secondary" noWrap>
         {title}
       </Typography>
-      <Stack direction="row" spacing={0.5} alignItems="center" flexShrink={0}>
-        {loading && <CircularProgress size={16} sx={{ mr: 0.5 }} />}
-        <Tooltip title="控制导出 PDF / HTML / Markdown 时是否包含答案与解析">
-          <FormControlLabel
-            control={
-              <Switch
-                size="small"
-                checked={includeAnswers}
-                onChange={(_, checked) => setIncludeAnswers(checked)}
-                disabled={loading}
-              />
-            }
-            label="含答案"
-            slotProps={{
-              typography: {
-                variant: "caption",
-                color: "text.secondary",
-                sx: { userSelect: "none", whiteSpace: "nowrap" },
-              },
-            }}
-            sx={{ mr: 0.5, ml: 0 }}
-          />
-        </Tooltip>
-        <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
+
+      <Stack
+        direction="row"
+        spacing={0.5}
+        alignItems="center"
+        flexShrink={0}
+        sx={(theme) => ({
+          px: 1.25,
+          py: 0.25,
+          borderRadius: 1.5,
+          border: `1px solid ${theme.palette.divider}`,
+          bgcolor:
+            theme.palette.mode === "dark"
+              ? "rgba(255, 255, 255, 0.03)"
+              : theme.palette.grey[50],
+        })}
+      >
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ userSelect: "none", whiteSpace: "nowrap", mr: 0.25 }}
+        >
+          导出：
+        </Typography>
+        {loading && <CircularProgress size={14} sx={{ mr: 0.25 }} />}
         <Tooltip title="打印 / 另存为 PDF">
           <IconButton
             size="small"
@@ -145,6 +143,28 @@ export function ExportToolbar({ title, mocPaperDto }: ExportToolbarProps) {
           >
             <DescriptionOutlinedIcon fontSize="small" />
           </IconButton>
+        </Tooltip>
+        <Divider orientation="vertical" flexItem sx={{ my: 0.6, mx: 0.25 }} />
+        <Tooltip title="控制导出文件（PDF / HTML / Markdown）是否包含答案与解析">
+          <FormControlLabel
+            control={
+              <Switch
+                size="small"
+                checked={includeAnswers}
+                onChange={(_, checked) => setIncludeAnswers(checked)}
+                disabled={loading}
+              />
+            }
+            label="含答案"
+            slotProps={{
+              typography: {
+                variant: "caption",
+                color: "text.secondary",
+                sx: { userSelect: "none", whiteSpace: "nowrap" },
+              },
+            }}
+            sx={{ m: 0 }}
+          />
         </Tooltip>
       </Stack>
     </Box>

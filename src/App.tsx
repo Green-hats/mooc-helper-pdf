@@ -57,9 +57,7 @@ export default function App() {
       sx={{
         display: "flex",
         flexDirection: "column",
-        ...(selectedCourse !== null
-          ? { height: "100vh", overflow: "hidden" }
-          : { minHeight: "100vh" }),
+        minHeight: "100vh",
       }}
     >
       {showBanner && (
@@ -88,36 +86,33 @@ export default function App() {
         </Stack>
       </AppHeader>
 
-      <Container
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
+      <Container sx={{ flex: 1 }}>
         {selectedCourse !== null ? (
           <Box
             sx={{
               display: "flex",
               flexDirection: { xs: "column", lg: "row" },
-              flex: 1,
-              minHeight: 0,
+              alignItems: { lg: "flex-start" },
             }}
           >
             <Box
+              component="aside"
               sx={(theme) => ({
-                width: { xs: "100%", lg: 300 },
-                maxHeight: { xs: "35vh", lg: "100%" },
-                overflow: "auto",
-                zIndex: 1,
-                borderRight: { lg: 1 },
-                borderBottom: { xs: 1, lg: 0 },
-                borderColor: "divider",
-                backgroundColor:
-                  theme.palette.mode === "dark"
-                    ? theme.palette.primaryDark[900]
-                    : "#fff",
+                width: { xs: "100%", lg: 280 },
+                flexShrink: 0,
+                position: { xs: "static", lg: "sticky" },
+                top: { lg: 56 },
+                maxHeight: { xs: "35vh", lg: "calc(100vh - 56px)" },
+                overflowY: "auto",
+                scrollbarWidth: "none",
+                msOverflowStyle: "none",
+                "&::-webkit-scrollbar": { display: "none" },
+                borderRight: { lg: `1px solid ${theme.palette.divider}` },
+                borderBottom: {
+                  xs: `1px solid ${theme.palette.divider}`,
+                  lg: "none",
+                },
+                pr: { lg: 1 },
               })}
             >
               <ChapterTreeView />

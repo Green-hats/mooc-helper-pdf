@@ -30,13 +30,10 @@ export function PaperViewer() {
   const selectedCourse = useAppStore((s) => s.selectedCourse);
   const selectedContent = useAppStore((s) => s.selectedContent);
   const { paper, loading, hasQuestions } = usePaperContent();
-  const scrollContainerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
-    }
-  }, [selectedContent, paper]);
+    window.scrollTo({ top: 0 });
+  }, [selectedContent]);
 
   const exportTitle =
     selectedCourse && selectedContent
@@ -47,10 +44,7 @@ export function PaperViewer() {
   const subjectiveList = paper.subjectiveQList ?? [];
 
   return (
-    <Box
-      ref={scrollContainerRef}
-      sx={{ flex: 1, height: "100%", overflow: "auto" }}
-    >
+    <Box sx={{ flex: 1, minWidth: 0, pb: 4 }}>
       {loading ? (
         <PaperSkeleton />
       ) : (
