@@ -1,14 +1,16 @@
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Paper from "@mui/material/Paper";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
-import LaunchRounded from "@mui/icons-material/LaunchRounded";
 import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
+import LaunchRounded from "@mui/icons-material/LaunchRounded";
 import { styled } from "@mui/material/styles";
+import { EXTERNAL_URLS } from "@/config/constants";
+import type { Course } from "@/types";
 import { openExternal } from "@/utils";
 
-const Label = styled("span")(({ theme }) => ({
+const SchoolLabel = styled("span")(({ theme }) => ({
   fontSize: theme.typography.pxToRem(12),
   fontWeight: 700,
   lineHeight: "20px",
@@ -30,11 +32,7 @@ interface CourseCardProps {
   onClick: (course: Course) => void;
 }
 
-export default function CourseCard({
-  width,
-  course,
-  onClick,
-}: CourseCardProps) {
+export function CourseCard({ width, course, onClick }: CourseCardProps) {
   const { id, name, imgUrl, schoolPanel } = course;
 
   return (
@@ -96,7 +94,7 @@ export default function CourseCard({
               aria-label="在 MOOC 官网打开课程"
               onClick={(e) => {
                 e.stopPropagation();
-                void openExternal(`https://www.icourse163.org/learn/${id}`);
+                void openExternal(EXTERNAL_URLS.courseLearn(id));
               }}
               sx={{ p: 0.25 }}
             >
@@ -114,12 +112,8 @@ export default function CourseCard({
           </Tooltip>
         </Box>
         {schoolPanel?.name && (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 0.8 }}
-          >
-            <Label>{schoolPanel.name}</Label>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.8 }}>
+            <SchoolLabel>{schoolPanel.name}</SchoolLabel>
           </Typography>
         )}
       </Box>

@@ -1,35 +1,32 @@
 import { create } from "zustand";
-
-export type ThemeMode = "light" | "dark" | "system";
-export type MessageSeverity = "info" | "success" | "warning" | "error";
-
-interface MessageState {
-  show: boolean;
-  msg: string;
-  severity: MessageSeverity;
-}
+import type {
+  Course,
+  MessageSeverity,
+  MessageState,
+  SelectedContent,
+  ThemeMode,
+} from "@/types";
 
 interface AppStoreState {
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
 
   courseList: Course[];
-  setCourseList: (courses: Course[]) => void;
-
   recentCourseList: Course[];
-  setRecentCourseList: (courses: Course[]) => void;
+  pageCount: number;
+  currentPage: number;
+  applyCoursePage: (params: {
+    courses: Course[];
+    page: number;
+    pageCount?: number;
+    updateRecent?: boolean;
+  }) => void;
 
   selectedCourse: Course | null;
   setSelectedCourse: (course: Course | null) => void;
 
   selectedContent: SelectedContent | null;
   setSelectedContent: (content: SelectedContent | null) => void;
-
-  pageCount: number;
-  setPageCount: (count: number) => void;
-
-  currentPage: number;
-  setCurrentPage: (page: number) => void;
 
   hasToken: boolean;
   setHasToken: (hasToken: boolean) => void;
@@ -47,10 +44,16 @@ export const useAppStore = create<AppStoreState>((set) => ({
   setMode: (mode) => set({ mode }),
 
   courseList: [],
-  setCourseList: (courseList) => set({ courseList }),
-
   recentCourseList: [],
-  setRecentCourseList: (recentCourseList) => set({ recentCourseList }),
+  pageCount: 0,
+  currentPage: 1,
+  applyCoursePage: ({ courses, page, pageCount, updateRecent = false }) =>
+    set((state) => ({
+      courseList: courses,
+      currentPage: page,
+      pageCount: pageCount ?? state.pageCount,
+      recentCourseList: updateRecent ? courses : state.recentCourseList,
+    })),
 
   selectedCourse: null,
   setSelectedCourse: (selectedCourse) =>
@@ -58,12 +61,6 @@ export const useAppStore = create<AppStoreState>((set) => ({
 
   selectedContent: null,
   setSelectedContent: (selectedContent) => set({ selectedContent }),
-
-  pageCount: 0,
-  setPageCount: (pageCount) => set({ pageCount }),
-
-  currentPage: 1,
-  setCurrentPage: (currentPage) => set({ currentPage }),
 
   hasToken: false,
   setHasToken: (hasToken) => set({ hasToken }),

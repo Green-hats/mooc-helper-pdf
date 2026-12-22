@@ -14,7 +14,7 @@ function LogoIcon() {
   );
 }
 
-export default function Logo() {
+export function Logo() {
   const setSelectedCourse = useAppStore((s) => s.setSelectedCourse);
 
   return (

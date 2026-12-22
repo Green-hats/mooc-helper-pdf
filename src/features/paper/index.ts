@@ -1,3 +1,1 @@
-import Paper from "./Paper";
-
-export default Paper;
+export { PaperViewer } from "./PaperViewer";

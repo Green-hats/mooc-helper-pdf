@@ -1,3 +1,1 @@
-import Settings from "./Setting";
-
-export default Settings;
+export { SettingsDrawer } from "./SettingsDrawer";

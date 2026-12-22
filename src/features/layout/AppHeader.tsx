@@ -1,6 +1,6 @@
 import * as React from "react";
 import Container from "@mui/material/Container";
-import { styled, alpha } from "@mui/material/styles";
+import { alpha, styled } from "@mui/material/styles";
 
 const Header = styled("header")(({ theme }) => ({
   position: "sticky",
@@ -19,7 +19,7 @@ const Header = styled("header")(({ theme }) => ({
       : "rgba(255,255,255,0.72)",
 }));
 
-const AppHeader: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
+export function AppHeader({ children }: { children?: React.ReactNode }) {
   return (
     <Header>
       <Container sx={{ display: "flex", alignItems: "center", minHeight: 56 }}>
@@ -27,6 +27,4 @@ const AppHeader: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
       </Container>
     </Header>
   );
-};
-
-export default AppHeader;
+}

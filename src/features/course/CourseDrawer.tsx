@@ -1,64 +1,56 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
-import Drawer from "@mui/material/Drawer";
-import Tooltip from "@mui/material/Tooltip";
-import IconButton from "@mui/material/IconButton";
-import TextField from "@mui/material/TextField";
-import InputAdornment from "@mui/material/InputAdornment";
-import Typography from "@mui/material/Typography";
 import CircularProgress from "@mui/material/CircularProgress";
+import Drawer from "@mui/material/Drawer";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import Pagination from "@mui/material/Pagination";
+import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
 import BookIcon from "@mui/icons-material/Book";
 import SearchIcon from "@mui/icons-material/Search";
-import Pagination from "@mui/material/Pagination";
-import CourseCard from "@/features/course/CourseCard";
-import { courseList as getCourseList } from "@/api";
-import { PAGE_SIZE } from "@/constants";
+import { useCourseLoader } from "@/hooks";
 import { useAppStore } from "@/store/useAppStore";
+import type { Course } from "@/types";
+import { CourseCard } from "./CourseCard";
 
-export default function CourseDrawer() {
+export function CourseDrawer() {
   const [open, setOpen] = React.useState(false);
   const [keyword, setKeyword] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
+  const abortRef = React.useRef<AbortController | null>(null);
 
   const courseList = useAppStore((s) => s.courseList);
-  const setCourseList = useAppStore((s) => s.setCourseList);
   const pageCount = useAppStore((s) => s.pageCount);
   const currentPage = useAppStore((s) => s.currentPage);
-  const setCurrentPage = useAppStore((s) => s.setCurrentPage);
   const setSelectedCourse = useAppStore((s) => s.setSelectedCourse);
-  const showMessage = useAppStore((s) => s.showMessage);
+  const { loading, loadCourses } = useCourseLoader();
 
-  const changeCourseList = React.useCallback(
-    async (_: React.ChangeEvent<unknown>, page: number) => {
-      setLoading(true);
-      try {
-        const { status, results } = await getCourseList(page, PAGE_SIZE);
-        if (status.code === 0) {
-          setCurrentPage(page);
-          setCourseList(results.result ?? []);
-        } else {
-          showMessage(status.message || "获取课程列表失败", "error");
-        }
-      } catch (error) {
-        showMessage(String(error), "error");
-      } finally {
-        setLoading(false);
-      }
+  React.useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  const handlePageChange = React.useCallback(
+    (_: React.ChangeEvent<unknown>, page: number) => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      void loadCourses({ page, signal: controller.signal });
     },
-    [setCourseList, setCurrentPage, showMessage]
+    [loadCourses]
   );
 
   const filteredCourses = React.useMemo(() => {
-    const q = keyword.trim().toLowerCase();
-    if (!q) return courseList;
+    const query = keyword.trim().toLowerCase();
+    if (!query) return courseList;
     return courseList.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        (c.schoolPanel?.name ?? "").toLowerCase().includes(q)
+      (course) =>
+        course.name.toLowerCase().includes(query) ||
+        (course.schoolPanel?.name ?? "").toLowerCase().includes(query)
     );
   }, [courseList, keyword]);
 
-  const selectCourse = (course: Course) => {
+  const handleSelectCourse = (course: Course) => {
     setSelectedCourse(course);
     setOpen(false);
   };
@@ -66,7 +58,11 @@ export default function CourseDrawer() {
   return (
     <>
       <Tooltip title="课程" enterDelay={300}>
-        <IconButton color="primary" onClick={() => setOpen(true)} aria-label="打开课程列表">
+        <IconButton
+          color="primary"
+          onClick={() => setOpen(true)}
+          aria-label="打开课程列表"
+        >
           <BookIcon color="primary" fontSize="small" />
         </IconButton>
       </Tooltip>
@@ -106,6 +102,7 @@ export default function CourseDrawer() {
               }}
             />
           </Box>
+
           <Box sx={{ flex: 1, overflow: "auto", px: 0.5 }}>
             {loading ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
@@ -117,19 +114,22 @@ export default function CourseDrawer() {
                 color="text.secondary"
                 sx={{ textAlign: "center", py: 6 }}
               >
-                {courseList.length === 0 ? "暂无课程，请先配置 mob-token" : "未匹配到相关课程"}
+                {courseList.length === 0
+                  ? "暂无课程，请先配置 mob-token"
+                  : "未匹配到相关课程"}
               </Typography>
             ) : (
               filteredCourses.map((course) => (
                 <CourseCard
-                  width={300}
                   key={course.id}
+                  width={300}
                   course={course}
-                  onClick={selectCourse}
+                  onClick={handleSelectCourse}
                 />
               ))
             )}
           </Box>
+
           {pageCount > 1 && (
             <Box
               sx={{
@@ -143,7 +143,7 @@ export default function CourseDrawer() {
               <Pagination
                 count={pageCount}
                 page={currentPage}
-                onChange={changeCourseList}
+                onChange={handlePageChange}
                 disabled={loading}
                 size="small"
               />

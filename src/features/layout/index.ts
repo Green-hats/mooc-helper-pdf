@@ -1,4 +1,2 @@
-import AppHeader from "./AppHeader";
-import Banner from "./Banner";
-
-export { AppHeader, Banner };
+export { AppHeader } from "./AppHeader";
+export { Banner } from "./Banner";

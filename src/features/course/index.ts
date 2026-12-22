@@ -1,2 +1,4 @@
-export { default as CourseDrawer } from "./CourseDrawer";
-export { default as CourseCard } from "./CourseCard";
+export { CourseCard } from "./CourseCard";
+export { CourseDrawer } from "./CourseDrawer";
+export { CourseWelcome } from "./CourseWelcome";
+export { RecentCourses } from "./RecentCourses";

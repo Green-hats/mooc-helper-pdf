@@ -1,6 +1,5 @@
-import * as React from "react";
-import Typography from "@mui/material/Typography";
 import Link from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
 import { openExternal } from "@/utils";
 
 interface BannerProps {
@@ -9,7 +8,7 @@ interface BannerProps {
   linkDescription: string | null;
 }
 
-const Banner: React.FC<BannerProps> = ({ message, link, linkDescription }) => {
+export function Banner({ message, link, linkDescription }: BannerProps) {
   if (!message) return null;
 
   return (
@@ -31,11 +30,11 @@ const Banner: React.FC<BannerProps> = ({ message, link, linkDescription }) => {
       }}
     >
       {message}
-      {link ? (
+      {link && (
         <Link
           component="button"
           type="button"
-          onClick={() => openExternal(link)}
+          onClick={() => void openExternal(link)}
           sx={{
             fontWeight: 600,
             textDecoration: "underline",
@@ -45,9 +44,7 @@ const Banner: React.FC<BannerProps> = ({ message, link, linkDescription }) => {
         >
           {linkDescription ?? "查看详情"} →
         </Link>
-      ) : null}
+      )}
     </Typography>
   );
-};
-
-export default Banner;
+}

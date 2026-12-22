@@ -21,6 +21,7 @@
 - **前端**：Vite 6 + React 19 + TypeScript 5 + MUI v7 + Zustand
 - **桌面端**：Tauri v2（Rust + `plugin-http` / `plugin-store` / `plugin-dialog` / `plugin-fs` / `plugin-shell`）
 - **网页代理**：Vercel Edge Functions（`api/mob/[...all].ts`）
+- **目录与架构**：新增 `config / types / services / hooks / utils` 分层，合并去重跨平台请求、课程加载与题型卡片组件，拆分导出模块并优化 Vite 分包构建
 
 ## 使用
 
