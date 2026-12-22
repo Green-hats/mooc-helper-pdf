@@ -34,6 +34,9 @@ interface AppStoreState {
   settingsOpen: boolean;
   setSettingsOpen: (open: boolean) => void;
 
+  exportIncludeAnswers: boolean;
+  setExportIncludeAnswers: (include: boolean) => void;
+
   message: MessageState;
   showMessage: (msg: string, severity?: MessageSeverity) => void;
   closeMessage: () => void;
@@ -67,6 +70,10 @@ export const useAppStore = create<AppStoreState>((set) => ({
 
   settingsOpen: false,
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+
+  exportIncludeAnswers: true,
+  setExportIncludeAnswers: (exportIncludeAnswers) =>
+    set({ exportIncludeAnswers }),
 
   message: { show: false, msg: "", severity: "info" },
   showMessage: (msg, severity = "info") =>

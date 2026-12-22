@@ -4,34 +4,42 @@ import {
   type MocPaperDto,
 } from "@/types";
 import { formatCompletionAnswer, stripHtmlToMarkdown } from "@/utils";
+import type { ExportOptions } from "./exportHtml";
 import { sanitizeFileName, saveTextFile } from "./saveFile";
 
 function buildMarkdownDocument(
   mocPaperDto: MocPaperDto,
-  title: string
+  title: string,
+  includeAnswers: boolean
 ): string {
-  const lines: string[] = [`# ${title}`, ""];
+  const heading = includeAnswers ? `# ${title}` : `# ${title}（无答案版）`;
+  const lines: string[] = [heading, ""];
   let idx = 1;
 
   for (const q of mocPaperDto.objectiveQList ?? []) {
+    const score = q.score != null ? `（${q.score} 分）` : "";
     lines.push(
-      `### ${idx++}. [${getQuestionTypeLabel(q.type)}] ${stripHtmlToMarkdown(q.title ?? "")}`
+      `### ${idx++}. [${getQuestionTypeLabel(q.type)}]${score} ${stripHtmlToMarkdown(q.title ?? "")}`
     );
     lines.push("");
 
     if (q.type === QUESTION_TYPE.COMPLETION) {
-      const answer = stripHtmlToMarkdown(
-        formatCompletionAnswer(q.stdAnswer) || "暂无标准答案"
-      );
-      lines.push(`> **答案**：${answer}`);
+      if (includeAnswers) {
+        const answer = stripHtmlToMarkdown(
+          formatCompletionAnswer(q.stdAnswer) || "暂无标准答案"
+        );
+        lines.push(`> **答案**：${answer}`);
+      } else {
+        lines.push(`> **作答**：______`);
+      }
     } else {
       for (const opt of q.optionDtos ?? []) {
-        const mark = opt.answer ? "[x]" : "[ ]";
+        const mark = includeAnswers && opt.answer ? "[x]" : "[ ]";
         lines.push(`- ${mark} ${stripHtmlToMarkdown(opt.content ?? "")}`);
       }
     }
 
-    if (q.analyse) {
+    if (includeAnswers && q.analyse) {
       lines.push("");
       lines.push(`> **解析**：${stripHtmlToMarkdown(q.analyse)}`);
     }
@@ -39,12 +47,23 @@ function buildMarkdownDocument(
   }
 
   for (const q of mocPaperDto.subjectiveQList ?? []) {
-    lines.push(`### ${idx++}. [主观题] ${stripHtmlToMarkdown(q.title ?? "")}`);
-    lines.push("");
-    const judges = (q.judgeDtos ?? []).map((j) =>
-      stripHtmlToMarkdown(j.msg ?? "")
+    const score = q.score != null ? `（${q.score} 分）` : "";
+    lines.push(
+      `### ${idx++}. [主观题]${score} ${stripHtmlToMarkdown(q.title ?? "")}`
     );
-    lines.push(`> **参考答案**：${judges.join(" / ") || "暂无参考答案"}`);
+    lines.push("");
+    if (includeAnswers) {
+      const judges = (q.judgeDtos ?? []).map((j) =>
+        stripHtmlToMarkdown(j.msg ?? "")
+      );
+      lines.push(`> **参考答案**：${judges.join(" / ") || "暂无参考答案"}`);
+      if (q.analyse) {
+        lines.push("");
+        lines.push(`> **解析**：${stripHtmlToMarkdown(q.analyse)}`);
+      }
+    } else {
+      lines.push(`> **作答**：`);
+    }
     lines.push("");
   }
 
@@ -53,12 +72,15 @@ function buildMarkdownDocument(
 
 export async function exportQuestionsToMarkdown(
   mocPaperDto: MocPaperDto,
-  title: string
+  title: string,
+  options: ExportOptions = {}
 ): Promise<boolean> {
-  const markdown = buildMarkdownDocument(mocPaperDto, title);
+  const includeAnswers = options.includeAnswers ?? true;
+  const suffix = includeAnswers ? "" : "（无答案）";
+  const markdown = buildMarkdownDocument(mocPaperDto, title, includeAnswers);
   return saveTextFile(
     markdown,
-    `${sanitizeFileName(title)}.md`,
+    `${sanitizeFileName(title)}${suffix}.md`,
     "md",
     "text/markdown;charset=utf-8"
   );

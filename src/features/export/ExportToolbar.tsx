@@ -1,8 +1,11 @@
 import * as React from "react";
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
+import Divider from "@mui/material/Divider";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import CodeIcon from "@mui/icons-material/Code";
@@ -11,7 +14,7 @@ import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import { useAppStore } from "@/store/useAppStore";
 import type { MocPaperDto } from "@/types";
 import { formatErrorMessage } from "@/utils";
-import { exportQuestionsToHtml } from "./exportHtml";
+import { exportQuestionsToHtml, type ExportOptions } from "./exportHtml";
 import { exportQuestionsToMarkdown } from "./exportMarkdown";
 import { printQuestionsToPdf } from "./printPdf";
 
@@ -22,23 +25,34 @@ interface ExportToolbarProps {
 
 export function ExportToolbar({ title, mocPaperDto }: ExportToolbarProps) {
   const [loading, setLoading] = React.useState(false);
+  const includeAnswers = useAppStore((s) => s.exportIncludeAnswers);
+  const setIncludeAnswers = useAppStore((s) => s.setExportIncludeAnswers);
   const showMessage = useAppStore((s) => s.showMessage);
 
-  const handlePrintPdf = () => {
+  const exportOptions: ExportOptions = { includeAnswers };
+
+  const handlePrintPdf = async () => {
+    setLoading(true);
     try {
-      printQuestionsToPdf(mocPaperDto, title);
+      await printQuestionsToPdf(mocPaperDto, title, exportOptions);
     } catch (error) {
       showMessage(formatErrorMessage(error), "error");
+    } finally {
+      setLoading(false);
     }
   };
 
   const runAsyncExport = async (
-    exporter: (dto: MocPaperDto, docTitle: string) => Promise<boolean>,
+    exporter: (
+      dto: MocPaperDto,
+      docTitle: string,
+      options?: ExportOptions
+    ) => Promise<boolean>,
     successMsg: string
   ) => {
     setLoading(true);
     try {
-      const saved = await exporter(mocPaperDto, title);
+      const saved = await exporter(mocPaperDto, title, exportOptions);
       if (saved) showMessage(successMsg, "success");
     } catch (error) {
       showMessage(formatErrorMessage(error), "error");
@@ -71,12 +85,34 @@ export function ExportToolbar({ title, mocPaperDto }: ExportToolbarProps) {
       >
         {title}
       </Typography>
-      <Stack direction="row" spacing={0.5} alignItems="center">
+      <Stack direction="row" spacing={0.5} alignItems="center" flexShrink={0}>
         {loading && <CircularProgress size={16} sx={{ mr: 0.5 }} />}
+        <Tooltip title="控制导出 PDF / HTML / Markdown 时是否包含答案与解析">
+          <FormControlLabel
+            control={
+              <Switch
+                size="small"
+                checked={includeAnswers}
+                onChange={(_, checked) => setIncludeAnswers(checked)}
+                disabled={loading}
+              />
+            }
+            label="含答案"
+            slotProps={{
+              typography: {
+                variant: "caption",
+                color: "text.secondary",
+                sx: { userSelect: "none", whiteSpace: "nowrap" },
+              },
+            }}
+            sx={{ mr: 0.5, ml: 0 }}
+          />
+        </Tooltip>
+        <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
         <Tooltip title="打印 / 另存为 PDF">
           <IconButton
             size="small"
-            onClick={handlePrintPdf}
+            onClick={() => void handlePrintPdf()}
             disabled={loading}
             aria-label="打印或另存为 PDF"
           >
