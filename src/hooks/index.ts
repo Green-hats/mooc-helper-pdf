@@ -1,2 +1,2 @@
 export { useCourseLoader } from "./useCourseLoader";
-export { usePaperContent } from "./usePaperContent";
+export { clearPaperCache, usePaperContent } from "./usePaperContent";

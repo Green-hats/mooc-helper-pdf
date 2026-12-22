@@ -5,7 +5,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import GitHubIcon from "@mui/icons-material/GitHub";
-import { FeedbackSnackbar, Logo } from "@/components";
+import { FeedbackSnackbar, Logo, ScrollToTopButton } from "@/components";
 import { EXTERNAL_URLS, STORAGE_KEYS } from "@/config/constants";
 import { ChapterTreeView } from "@/features/chapter";
 import {
@@ -126,6 +126,7 @@ export default function App() {
         )}
       </Container>
 
+      <ScrollToTopButton />
       <FeedbackSnackbar />
     </Box>
   );

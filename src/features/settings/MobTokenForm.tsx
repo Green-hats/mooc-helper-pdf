@@ -4,20 +4,26 @@ import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
+import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
-import { STORAGE_KEYS } from "@/config/constants";
-import { useCourseLoader } from "@/hooks";
+import { EXTERNAL_URLS, STORAGE_KEYS } from "@/config/constants";
+import { clearPaperCache, useCourseLoader } from "@/hooks";
 import { storage } from "@/services";
 import { useAppStore } from "@/store/useAppStore";
+import { openExternal } from "@/utils";
 
 export function MobTokenForm() {
   const [value, setValue] = React.useState("");
   const [showToken, setShowToken] = React.useState(false);
 
+  const hasToken = useAppStore((s) => s.hasToken);
   const setHasToken = useAppStore((s) => s.setHasToken);
   const setSelectedCourse = useAppStore((s) => s.setSelectedCourse);
+  const resetSession = useAppStore((s) => s.resetSession);
   const setSettingsOpen = useAppStore((s) => s.setSettingsOpen);
   const showMessage = useAppStore((s) => s.showMessage);
   const { loading: saving, loadCourses } = useCourseLoader();
@@ -44,11 +50,20 @@ export function MobTokenForm() {
 
     if (ok) {
       await storage.set(STORAGE_KEYS.MOB_TOKEN, trimmed);
+      clearPaperCache();
       setHasToken(true);
       setSelectedCourse(null);
       showMessage("mob-token 保存成功，已加载课程列表", "success");
       setSettingsOpen(false);
     }
+  };
+
+  const handleClear = async () => {
+    await storage.remove(STORAGE_KEYS.MOB_TOKEN);
+    clearPaperCache();
+    resetSession();
+    setValue("");
+    showMessage("已清除 mob-token", "info");
   };
 
   return (
@@ -89,16 +104,52 @@ export function MobTokenForm() {
           },
         }}
       />
-      <Button
-        type="submit"
-        variant="contained"
-        disabled={saving}
-        startIcon={
-          saving ? <CircularProgress size={16} color="inherit" /> : null
-        }
-      >
-        {saving ? "验证并加载课程..." : "保存并加载课程"}
-      </Button>
+      <Stack direction="row" spacing={1}>
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth
+          disabled={saving}
+          startIcon={
+            saving ? <CircularProgress size={16} color="inherit" /> : null
+          }
+        >
+          {saving ? "验证并加载课程..." : "保存并加载课程"}
+        </Button>
+        {hasToken && (
+          <Button
+            type="button"
+            variant="outlined"
+            color="error"
+            disabled={saving}
+            onClick={() => void handleClear()}
+            sx={{ flexShrink: 0 }}
+          >
+            清除
+          </Button>
+        )}
+      </Stack>
+      <Typography variant="caption" color="text.secondary" fontWeight={400}>
+        如何获取？查看{" "}
+        <Link
+          component="button"
+          type="button"
+          variant="caption"
+          onClick={() => void openExternal(EXTERNAL_URLS.PCAPDROID_GUIDE)}
+        >
+          PCAPdroid
+        </Link>{" "}
+        或{" "}
+        <Link
+          component="button"
+          type="button"
+          variant="caption"
+          onClick={() => void openExternal(EXTERNAL_URLS.CHARLES_GUIDE)}
+        >
+          Charles
+        </Link>{" "}
+        抓包教程
+      </Typography>
     </Box>
   );
 }

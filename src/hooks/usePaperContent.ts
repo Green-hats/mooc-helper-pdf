@@ -4,6 +4,12 @@ import { useAppStore } from "@/store/useAppStore";
 import { EMPTY_PAPER, type MocPaperDto } from "@/types";
 import { formatErrorMessage } from "@/utils";
 
+const paperCache = new Map<string, MocPaperDto>();
+
+export function clearPaperCache(): void {
+  paperCache.clear();
+}
+
 export function usePaperContent() {
   const selectedCourse = useAppStore((s) => s.selectedCourse);
   const selectedContent = useAppStore((s) => s.selectedContent);
@@ -22,6 +28,14 @@ export function usePaperContent() {
       return;
     }
 
+    const cacheKey = `${selectedContent.type}:${selectedContent.contentId}`;
+    const cached = paperCache.get(cacheKey);
+    if (cached) {
+      setPaper(cached);
+      setLoading(false);
+      return;
+    }
+
     const controller = new AbortController();
     const fetcher =
       selectedContent.type === "homework" ? fetchHomeworkPaper : fetchTestPaper;
@@ -32,7 +46,9 @@ export function usePaperContent() {
       .then(({ status, results }) => {
         if (controller.signal.aborted) return;
         if (status.code === 0) {
-          setPaper(results.mocPaperDto ?? EMPTY_PAPER);
+          const dto = results.mocPaperDto ?? EMPTY_PAPER;
+          paperCache.set(cacheKey, dto);
+          setPaper(dto);
         } else {
           showMessage(status.message || "获取题目失败", "error");
         }

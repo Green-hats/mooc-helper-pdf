@@ -117,12 +117,21 @@ export function ChapterTreeView() {
       ) : (
         <List dense disablePadding>
           {chapterEntries.map(({ chapter, items }) => {
-            const isOpen = Boolean(expandedIds[chapter.id]);
+            const hasItems = items.length > 0;
+            const isOpen = hasItems && Boolean(expandedIds[chapter.id]);
             return (
               <React.Fragment key={chapter.id}>
                 <ListItemButton
-                  onClick={() => toggleChapter(chapter.id)}
-                  sx={{ borderRadius: 1, px: 1.5, py: 0.6 }}
+                  disabled={!hasItems}
+                  onClick={() => hasItems && toggleChapter(chapter.id)}
+                  sx={{
+                    borderRadius: 1,
+                    px: 1.5,
+                    py: 0.6,
+                    "&.Mui-disabled": {
+                      opacity: 0.5,
+                    },
+                  }}
                 >
                   <ListItemText
                     primary={chapter.name}
@@ -130,25 +139,39 @@ export function ChapterTreeView() {
                       primary: {
                         noWrap: true,
                         title: chapter.name,
-                        fontWeight: 500,
+                        fontWeight: hasItems ? 500 : 400,
                         fontSize: "0.875rem",
                       },
                     }}
                   />
-                  {items.length > 0 &&
-                    (isOpen ? (
-                      <KeyboardArrowUpRounded
-                        sx={{
-                          fontSize: 18,
-                          color: "primary.main",
-                          flexShrink: 0,
-                        }}
-                      />
-                    ) : (
-                      <KeyboardArrowDownRounded
-                        sx={{ fontSize: 18, color: "grey.600", flexShrink: 0 }}
-                      />
-                    ))}
+                  {hasItems && (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        ml: 0.5,
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ fontSize: "0.7rem", fontWeight: 600 }}
+                      >
+                        {items.length}
+                      </Typography>
+                      {isOpen ? (
+                        <KeyboardArrowUpRounded
+                          sx={{ fontSize: 18, color: "primary.main" }}
+                        />
+                      ) : (
+                        <KeyboardArrowDownRounded
+                          sx={{ fontSize: 18, color: "grey.600" }}
+                        />
+                      )}
+                    </Box>
+                  )}
                 </ListItemButton>
 
                 {items.length > 0 && (

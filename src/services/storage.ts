@@ -5,6 +5,7 @@ import { isTauriEnv } from "@/utils";
 export interface StorageAdapter {
   get: (key: string) => Promise<string | null>;
   set: (key: string, value: string) => Promise<void>;
+  remove: (key: string) => Promise<void>;
 }
 
 let tauriStorePromise: Promise<TauriStoreInstance> | null = null;
@@ -29,6 +30,11 @@ const tauriStorage: StorageAdapter = {
     await store.set(key, value);
     await store.save();
   },
+  remove: async (key) => {
+    const store = await getTauriStore();
+    await store.delete(key);
+    await store.save();
+  },
 };
 
 const webStorage: StorageAdapter = {
@@ -46,10 +52,19 @@ const webStorage: StorageAdapter = {
       // Ignore storage quota or private-mode errors
     }
   },
+  remove: async (key) => {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  },
 };
 
 export const storage: StorageAdapter = {
   get: (key) => (isTauriEnv() ? tauriStorage.get(key) : webStorage.get(key)),
   set: (key, value) =>
     isTauriEnv() ? tauriStorage.set(key, value) : webStorage.set(key, value),
+  remove: (key) =>
+    isTauriEnv() ? tauriStorage.remove(key) : webStorage.remove(key),
 };

@@ -67,7 +67,6 @@ export function ExportToolbar({ title, mocPaperDto }: ExportToolbarProps) {
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        flexWrap: "wrap",
         gap: 1.5,
         px: 2,
         py: 1,
@@ -79,7 +78,13 @@ export function ExportToolbar({ title, mocPaperDto }: ExportToolbarProps) {
         bgcolor: "background.default",
       }}
     >
-      <Typography variant="subtitle2" color="text.secondary" noWrap>
+      <Typography
+        variant="subtitle2"
+        color="text.secondary"
+        noWrap
+        title={title}
+        sx={{ flex: 1, minWidth: 0 }}
+      >
         {title}
       </Typography>
 

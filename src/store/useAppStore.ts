@@ -30,6 +30,7 @@ interface AppStoreState {
 
   hasToken: boolean;
   setHasToken: (hasToken: boolean) => void;
+  resetSession: () => void;
 
   settingsOpen: boolean;
   setSettingsOpen: (open: boolean) => void;
@@ -63,10 +64,31 @@ export const useAppStore = create<AppStoreState>((set) => ({
     set({ selectedCourse, selectedContent: null }),
 
   selectedContent: null,
-  setSelectedContent: (selectedContent) => set({ selectedContent }),
+  setSelectedContent: (selectedContent) =>
+    set((state) => {
+      if (
+        selectedContent &&
+        state.selectedContent &&
+        selectedContent.type === state.selectedContent.type &&
+        selectedContent.contentId === state.selectedContent.contentId
+      ) {
+        return state;
+      }
+      return { selectedContent };
+    }),
 
   hasToken: false,
   setHasToken: (hasToken) => set({ hasToken }),
+  resetSession: () =>
+    set({
+      hasToken: false,
+      courseList: [],
+      recentCourseList: [],
+      selectedCourse: null,
+      selectedContent: null,
+      pageCount: 0,
+      currentPage: 1,
+    }),
 
   settingsOpen: false,
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
