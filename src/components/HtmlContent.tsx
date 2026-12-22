@@ -23,11 +23,18 @@ function parseInlineStyles(styles = ""): Record<string, string> {
     }, {});
 }
 
+const BLOCKED_TAGS = new Set(["script", "iframe", "object", "embed", "style"]);
+
 const parserOptions: HTMLReactParserOptions = {
   replace(domNode) {
-    if (domNode.type !== "tag") return undefined;
+    if (domNode.type !== "tag" && domNode.type !== "script" && domNode.type !== "style") {
+      return undefined;
+    }
 
     const el = domNode as Element;
+    if (BLOCKED_TAGS.has(el.tagName?.toLowerCase())) {
+      return <></>;
+    }
     if (el.tagName === "span") {
       return (
         <span style={parseInlineStyles(el.attribs?.style)}>

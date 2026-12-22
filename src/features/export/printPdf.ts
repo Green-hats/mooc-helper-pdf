@@ -42,6 +42,25 @@ export async function printQuestionsToPdf(
 
   const printStyle = document.createElement("style");
   printStyle.textContent = `
+    .pdf-overlay-close {
+      position: fixed;
+      top: 16px;
+      right: 24px;
+      z-index: 100000;
+      appearance: none;
+      border: 1px solid #cdd2d7;
+      background: #ffffff;
+      color: #1a2027;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .pdf-overlay-close:hover {
+      background: #f3f6f9;
+    }
     @media print {
       html, body {
         background: #ffffff !important;
@@ -55,10 +74,37 @@ export async function printQuestionsToPdf(
         overflow: visible !important;
         background: #ffffff !important;
       }
+      .pdf-overlay-close {
+        display: none !important;
+      }
     }
     ${SHARED_EXPORT_CSS}
   `;
   overlay.appendChild(printStyle);
+
+  let timeoutId: number | null = null;
+  const cleanup = () => {
+    window.removeEventListener("afterprint", cleanup);
+    window.removeEventListener("keydown", handleKeyDown);
+    if (timeoutId !== null) {
+      window.clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    overlay.remove();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      cleanup();
+    }
+  };
+
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "pdf-overlay-close";
+  closeButton.textContent = "关闭预览 (Esc)";
+  closeButton.addEventListener("click", cleanup);
+  overlay.appendChild(closeButton);
 
   const content = document.createElement("div");
   content.className = "pdf-export-content";
@@ -67,16 +113,12 @@ export async function printQuestionsToPdf(
 
   document.body.appendChild(overlay);
 
-  const cleanup = () => {
-    overlay.remove();
-  };
-
   window.addEventListener("afterprint", cleanup, { once: true });
-  window.setTimeout(() => {
-    window.removeEventListener("afterprint", cleanup);
-    cleanup();
-  }, CLEANUP_TIMEOUT_MS);
+  window.addEventListener("keydown", handleKeyDown);
+  timeoutId = window.setTimeout(cleanup, CLEANUP_TIMEOUT_MS);
 
   await waitForImages(content);
-  window.print();
+  if (document.body.contains(overlay)) {
+    window.print();
+  }
 }

@@ -10,7 +10,8 @@ import { request } from "./http";
 export const fetchCourseList = (
   page: number,
   pageSize: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  tokenOverride?: string
 ) =>
   request<ApiResult<{ pagination: PaginationInfo; result: Course[] }>>({
     url: "mob/course/getAllMyCourseList/v2",
@@ -21,6 +22,7 @@ export const fetchCourseList = (
       type: 30,
     },
     signal,
+    tokenOverride,
   });
 
 export const fetchCourseChapters = (

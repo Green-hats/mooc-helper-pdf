@@ -27,12 +27,16 @@ const SchoolLabel = styled("span")(({ theme }) => ({
 }));
 
 interface CourseCardProps {
-  width: number;
+  width?: number | string | Record<string, number | string>;
   course: Course;
   onClick: (course: Course) => void;
 }
 
-export function CourseCard({ width, course, onClick }: CourseCardProps) {
+export function CourseCard({
+  width = { xs: "calc(100% - 24px)", sm: 300 },
+  course,
+  onClick,
+}: CourseCardProps) {
   const { id, name, imgUrl, schoolPanel } = course;
 
   return (

@@ -9,11 +9,20 @@ function isThemeMode(value: string | null): value is ThemeMode {
   return value === "light" || value === "dark" || value === "system";
 }
 
+function getSystemThemeMode(): "light" | "dark" {
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+  return "light";
+}
+
 export function useAppTheme() {
   const mode = useAppStore((s) => s.mode);
   const setMode = useAppStore((s) => s.setMode);
   const [resolvedMode, setResolvedMode] = React.useState<"light" | "dark">(
-    "light"
+    getSystemThemeMode
   );
 
   React.useEffect(() => {

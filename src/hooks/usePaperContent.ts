@@ -26,6 +26,7 @@ export function usePaperContent() {
     const fetcher =
       selectedContent.type === "homework" ? fetchHomeworkPaper : fetchTestPaper;
 
+    setPaper(EMPTY_PAPER);
     setLoading(true);
     fetcher(selectedContent.contentId, controller.signal)
       .then(({ status, results }) => {

@@ -34,7 +34,8 @@ export function SingleChoice({ index, question }: SingleChoiceProps) {
             <FormControlLabel
               key={option.id}
               value={String(option.id)}
-              control={<Radio readOnly />}
+              sx={{ cursor: "default" }}
+              control={<Radio readOnly disableRipple />}
               label={
                 <Typography
                   component="div"

@@ -53,7 +53,15 @@ export default function App() {
   const showBanner = !isTauriEnv();
 
   return (
-    <>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        ...(selectedCourse !== null
+          ? { height: "100vh", overflow: "hidden" }
+          : { minHeight: "100vh" }),
+      }}
+    >
       {showBanner && (
         <Banner
           message={import.meta.env.VITE_BANNER ?? null}
@@ -80,13 +88,21 @@ export default function App() {
         </Stack>
       </AppHeader>
 
-      <Container>
+      <Container
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
         {selectedCourse !== null ? (
           <Box
             sx={{
               display: "flex",
               flexDirection: { xs: "column", lg: "row" },
-              height: "calc(100vh - 56px)",
+              flex: 1,
+              minHeight: 0,
             }}
           >
             <Box
@@ -116,6 +132,6 @@ export default function App() {
       </Container>
 
       <FeedbackSnackbar />
-    </>
+    </Box>
   );
 }

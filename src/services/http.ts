@@ -10,6 +10,7 @@ export interface RequestOptions {
   body?: unknown;
   timeout?: number;
   signal?: AbortSignal;
+  tokenOverride?: string;
 }
 
 function buildSearchParams(
@@ -29,7 +30,8 @@ function buildSearchParams(
 }
 
 export async function request<T>(options: RequestOptions): Promise<T> {
-  const mobToken = await storage.get(STORAGE_KEYS.MOB_TOKEN);
+  const mobToken =
+    options.tokenOverride ?? (await storage.get(STORAGE_KEYS.MOB_TOKEN));
   const searchParams = buildSearchParams(options.query, mobToken);
 
   const headers: Record<string, string> = {

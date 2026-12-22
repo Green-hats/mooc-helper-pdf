@@ -9,6 +9,7 @@ interface LoadCoursesOptions {
   updateRecent?: boolean;
   errorFallback?: string;
   signal?: AbortSignal;
+  tokenOverride?: string;
 }
 
 export function useCourseLoader() {
@@ -22,13 +23,15 @@ export function useCourseLoader() {
       updateRecent = false,
       errorFallback = "获取课程列表失败",
       signal,
+      tokenOverride,
     }: LoadCoursesOptions = {}): Promise<boolean> => {
       setLoading(true);
       try {
         const { status, results } = await fetchCourseList(
           page,
           PAGE_SIZE,
-          signal
+          signal,
+          tokenOverride
         );
         if (signal?.aborted) return false;
 

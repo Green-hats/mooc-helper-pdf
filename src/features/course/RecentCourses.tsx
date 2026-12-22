@@ -32,7 +32,6 @@ export function RecentCourses({ loading }: RecentCoursesProps) {
         {recentCourseList.map((course) => (
           <CourseCard
             key={course.id}
-            width={300}
             course={course}
             onClick={setSelectedCourse}
           />

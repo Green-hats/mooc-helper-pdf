@@ -17,6 +17,7 @@ export function MobTokenForm() {
   const [showToken, setShowToken] = React.useState(false);
 
   const setHasToken = useAppStore((s) => s.setHasToken);
+  const setSelectedCourse = useAppStore((s) => s.setSelectedCourse);
   const setSettingsOpen = useAppStore((s) => s.setSettingsOpen);
   const showMessage = useAppStore((s) => s.showMessage);
   const { loading: saving, loadCourses } = useCourseLoader();
@@ -34,16 +35,17 @@ export function MobTokenForm() {
       return;
     }
 
-    await storage.set(STORAGE_KEYS.MOB_TOKEN, trimmed);
-    setHasToken(true);
-
     const ok = await loadCourses({
       page: 1,
       updateRecent: true,
       errorFallback: "Token 验证失败",
+      tokenOverride: trimmed,
     });
 
     if (ok) {
+      await storage.set(STORAGE_KEYS.MOB_TOKEN, trimmed);
+      setHasToken(true);
+      setSelectedCourse(null);
       showMessage("mob-token 保存成功，已加载课程列表", "success");
       setSettingsOpen(false);
     }

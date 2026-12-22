@@ -9,6 +9,7 @@ import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import BookIcon from "@mui/icons-material/Book";
+import ClearIcon from "@mui/icons-material/Clear";
 import SearchIcon from "@mui/icons-material/Search";
 import { useCourseLoader } from "@/hooks";
 import { useAppStore } from "@/store/useAppStore";
@@ -32,6 +33,7 @@ export function CourseDrawer() {
 
   const handlePageChange = React.useCallback(
     (_: React.ChangeEvent<unknown>, page: number) => {
+      setKeyword("");
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -69,7 +71,8 @@ export function CourseDrawer() {
       <Drawer anchor="right" open={open} onClose={() => setOpen(false)}>
         <Box
           sx={(theme) => ({
-            width: 340,
+            width: { xs: "85vw", sm: 340 },
+            maxWidth: 340,
             height: "100%",
             display: "flex",
             flexDirection: "column",
@@ -98,6 +101,18 @@ export function CourseDrawer() {
                       <SearchIcon fontSize="small" />
                     </InputAdornment>
                   ),
+                  endAdornment: keyword ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        edge="end"
+                        aria-label="清空筛选"
+                        onClick={() => setKeyword("")}
+                      >
+                        <ClearIcon fontSize="small" />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : null,
                 },
               }}
             />
@@ -122,7 +137,7 @@ export function CourseDrawer() {
               filteredCourses.map((course) => (
                 <CourseCard
                   key={course.id}
-                  width={300}
+                  width="auto"
                   course={course}
                   onClick={handleSelectCourse}
                 />

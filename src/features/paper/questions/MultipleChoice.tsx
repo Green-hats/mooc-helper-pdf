@@ -29,10 +29,12 @@ export function MultipleChoice({ index, question }: MultipleChoiceProps) {
           {options.map((option) => (
             <FormControlLabel
               key={option.id}
+              sx={{ cursor: "default" }}
               control={
                 <Checkbox
                   checked={Boolean(option.answer)}
                   readOnly
+                  disableRipple
                   onChange={() => {}}
                 />
               }
