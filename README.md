@@ -18,20 +18,9 @@
 
 ## 界面预览
 
-### 浅色模式
-
-![浅色模式预览](./docs/media/preview-light.png)
-
-### 深色模式
-
-![深色模式预览](./docs/media/preview-dark.png)
-
-<details>
-<summary>查看更多：课程列表</summary>
-
-![课程列表预览](./docs/media/preview-courses.png)
-
-</details>
+| 首页课程列表 | 测验答案与导出 |
+| :---: | :---: |
+| ![首页课程列表](./docs/media/preview-home.png) | ![测验答案与导出](./docs/media/preview-detail.png) |
 
 ## 技术栈
 
