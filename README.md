@@ -18,9 +18,10 @@
 
 ## 界面预览
 
-| 首页课程列表 | 测验答案与导出 |
+| 页面 | 效果预览 |
 | :---: | :---: |
-| ![首页课程列表](./docs/media/preview-home.png) | ![测验答案与导出](./docs/media/preview-detail.png) |
+| 首页课程列表 | ![首页课程列表](./docs/media/preview-home.png) |
+| 测验答案与导出 | ![测验答案与导出](./docs/media/preview-detail.png) |
 
 ## 技术栈
 
