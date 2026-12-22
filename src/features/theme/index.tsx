@@ -1,4 +1,1 @@
-import BrandingProvider from "./BrandingThemeProvider";
-import modeState from "./modeState";
-
-export { BrandingProvider, modeState };
+export { default as BrandingProvider } from "./BrandingThemeProvider";

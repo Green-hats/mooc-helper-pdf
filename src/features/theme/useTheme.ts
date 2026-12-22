@@ -1,14 +1,14 @@
 import * as React from "react";
-import { useRecoilState } from "recoil";
 import { createTheme } from "@mui/material/styles";
 import { deepmerge } from "@mui/utils";
-import modeState from "./modeState";
 import { getDesignTokens, getThemedComponents } from "./brandingTheme";
 import store from "@/lib/store";
+import { useAppStore, type ThemeMode } from "@/store/useAppStore";
 
 export function useTheme() {
   const [themeMode, setThemeMode] = React.useState<"light" | "dark">("light");
-  const [mode, setMode] = useRecoilState(modeState);
+  const mode = useAppStore((s) => s.mode);
+  const setMode = useAppStore((s) => s.setMode);
 
   React.useEffect(() => {
     if (mode === "system") {
@@ -34,11 +34,13 @@ export function useTheme() {
 
   React.useEffect(() => {
     store.get("mode").then((storedMode) => {
-      const preferMode = (storedMode ?? "system") as
-        | "light"
-        | "dark"
-        | "system";
-      setMode(preferMode);
+      if (
+        storedMode === "light" ||
+        storedMode === "dark" ||
+        storedMode === "system"
+      ) {
+        setMode(storedMode as ThemeMode);
+      }
     });
   }, [setMode]);
 

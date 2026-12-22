@@ -1,36 +1,57 @@
-import { invoke } from "@tauri-apps/api/core";
+import type { Store as TauriStoreInstance } from "@tauri-apps/plugin-store";
 import { TAURI_STORE_PATH } from "@/constants";
+import { isTauriEnv } from "./env";
 
-export interface Store {
+export interface AppStore {
   get: (key: string) => Promise<string | null>;
   set: (key: string, value: string) => Promise<void>;
 }
 
-const storeTauri: Store = {
-  get: (key) => {
-    return invoke<string | null>("plugin:store|get", {
-      path: TAURI_STORE_PATH,
-      key,
-    });
+let tauriStorePromise: Promise<TauriStoreInstance> | null = null;
+
+function getTauriStore(): Promise<TauriStoreInstance> {
+  if (!tauriStorePromise) {
+    tauriStorePromise = import("@tauri-apps/plugin-store").then(({ load }) =>
+      load(TAURI_STORE_PATH)
+    );
+  }
+  return tauriStorePromise;
+}
+
+const storeTauri: AppStore = {
+  get: async (key) => {
+    const s = await getTauriStore();
+    const val = await s.get<string>(key);
+    return val ?? null;
   },
-  set: (key, value) => {
-    return invoke<void>("plugin:store|set", {
-      path: TAURI_STORE_PATH,
-      key,
-      value,
-    });
+  set: async (key, value) => {
+    const s = await getTauriStore();
+    await s.set(key, value);
+    await s.save();
   },
 };
 
-const storeWeb: Store = {
-  get: (key) => {
-    return Promise.resolve(localStorage.getItem(key));
+const storeWeb: AppStore = {
+  get: async (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
   },
-  set: (key, value) => {
-    return Promise.resolve(localStorage.setItem(key, value));
+  set: async (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
   },
 };
 
-const store = process.env.NEXT_PUBLIC_TAURI ? storeTauri : storeWeb;
+const store: AppStore = {
+  get: (key) => (isTauriEnv() ? storeTauri.get(key) : storeWeb.get(key)),
+  set: (key, value) =>
+    isTauriEnv() ? storeTauri.set(key, value) : storeWeb.set(key, value),
+};
 
 export default store;

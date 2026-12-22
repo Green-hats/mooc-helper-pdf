@@ -1,4 +1,4 @@
-interface Result<T extends any> {
+interface Result<T = unknown> {
   status: { code: number; message: string };
   results: T;
 }
@@ -7,78 +7,82 @@ interface Pagination {
   totlePageCount: number;
 }
 
+interface SchoolPanel {
+  name: string;
+}
+
 interface Course {
   id: number;
   currentTermId: number;
   name: string;
   imgUrl: string;
   fromCourseId: number;
-  schoolPanel: SchoolPanel;
+  schoolPanel?: SchoolPanel;
   termPanel: {
     id: number;
   };
 }
 
-interface SchoolPanel {
-  name: string;
-}
-
 interface Chapter {
   id: number;
   name: string;
-  homeworks: {
+  homeworks?: {
     contentId: number;
     name: string;
   }[];
-  quizs: {
+  quizs?: {
     contentId: number;
     name: string;
   }[];
-  exam: {
-    objectTestVo: {
+  exam?: {
+    objectTestVo?: {
       id: number;
       name: string;
     };
-    subjectTestVo: {
+    subjectTestVo?: {
       id: number;
       name: string;
     };
   };
 }
 
-interface Content {
+interface SelectedContent {
+  type: "homework" | "quiz";
   contentId: number;
-  contentType: number;
   name: string;
 }
 
-interface Homework extends Content {}
-
-interface Quiz extends Content {}
+interface OptionDto {
+  id: string | number;
+  answer: boolean;
+  content: string;
+}
 
 interface ObjectiveQ {
   id: number;
   type: number;
   title: string;
-  optionDtos: {
-    id: string;
-    answer: boolean;
-    content: string;
-  }[];
-  stdAnswer: string;
+  score?: number;
+  optionDtos?: OptionDto[];
+  stdAnswer?: string | null;
+  analyse?: string | null;
+}
+
+interface JudgeDto {
+  id: number;
+  msg: string;
 }
 
 interface SubjectiveQ {
   id: number;
   type: number;
   title: string;
-  judgeDtos: {
-    id: number;
-    msg: string;
-  }[];
+  score?: number;
+  judgeDtos?: JudgeDto[];
+  analyse?: string | null;
 }
 
 interface MocPaperDto {
-  objectiveQList: ObjectiveQ[];
-  subjectiveQList: SubjectiveQ[];
+  objectiveQList?: ObjectiveQ[] | null;
+  subjectiveQList?: SubjectiveQ[] | null;
 }

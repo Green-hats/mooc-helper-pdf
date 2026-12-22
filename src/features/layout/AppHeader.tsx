@@ -19,7 +19,7 @@ const Header = styled("header")(({ theme }) => ({
       : "rgba(255,255,255,0.72)",
 }));
 
-const AppHeader: React.FC = ({ children }) => {
+const AppHeader: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   return (
     <Header>
       <Container sx={{ display: "flex", alignItems: "center", minHeight: 56 }}>

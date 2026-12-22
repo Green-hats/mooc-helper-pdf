@@ -23,10 +23,10 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Get Version
         id: version
@@ -86,10 +86,10 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -182,7 +182,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/pkgbuild/src"
           cp packaging/arch/PKGBUILD "$GITHUB_WORKSPACE/pkgbuild/PKGBUILD"
           tar --exclude='./pkgbuild' --exclude='./.git' --exclude='./target' \
-            --exclude='./node_modules' --exclude='./out' --exclude='./.next' \
+            --exclude='./node_modules' --exclude='./dist' \
             -cf - . | tar -xf - -C "$GITHUB_WORKSPACE/pkgbuild/src"
           chown -R builder:builder "$GITHUB_WORKSPACE/pkgbuild"
 

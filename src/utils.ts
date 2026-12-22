@@ -1,9 +1,14 @@
-import { open } from "@tauri-apps/plugin-shell";
+import { isTauriEnv } from "@/lib/env";
 
-const openExternalWeb = (url: string) => window.open(url, "_blank");
+export async function openExternal(url: string): Promise<void> {
+  if (isTauriEnv()) {
+    const { open } = await import("@tauri-apps/plugin-shell");
+    await open(url);
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}
 
-const openExternalTauri = (url: string) => open(url);
-
-export const openExternal = process.env.NEXT_PUBLIC_TAURI
-  ? openExternalTauri
-  : openExternalWeb;
+export function rewriteImageUrls(html: string): string {
+  return html.replace(/img[0-2]\.ph\.126\.net/g, "img-ph-mirror.nosdn.127.net");
+}

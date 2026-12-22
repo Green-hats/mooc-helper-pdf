@@ -1,6 +1,7 @@
 import * as React from "react";
 import Typography from "@mui/material/Typography";
-import Link from "@/components/Link";
+import Link from "@mui/material/Link";
+import { openExternal } from "@/utils";
 
 interface BannerProps {
   message: string | null;
@@ -21,6 +22,7 @@ const Banner: React.FC<BannerProps> = ({ message, link, linkDescription }) => {
         flexDirection: { xs: "column", md: "row" },
         alignItems: { xs: "start", sm: "center" },
         justifyContent: "center",
+        gap: 0.5,
         background: (theme) =>
           theme.palette.mode === "dark"
             ? `linear-gradient(90deg, ${theme.palette.primary[900]}, ${theme.palette.primary[600]} 120%)`
@@ -31,10 +33,11 @@ const Banner: React.FC<BannerProps> = ({ message, link, linkDescription }) => {
       {message}
       {link ? (
         <Link
-          href={link}
-          target="_blank"
+          component="button"
+          type="button"
+          onClick={() => openExternal(link)}
           sx={{
-            fontWeight: "semiBold",
+            fontWeight: 600,
             textDecoration: "underline",
             color: "#fff",
             "&:hover": { color: "grey.200" },

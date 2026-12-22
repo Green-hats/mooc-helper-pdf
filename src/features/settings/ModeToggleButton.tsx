@@ -5,9 +5,8 @@ import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness";
 import { styled } from "@mui/material/styles";
-import { useRecoilState } from "recoil";
-import { modeState } from "@/features/theme";
 import store from "@/lib/store";
+import { useAppStore, type ThemeMode } from "@/store/useAppStore";
 
 const IconToggleButton = styled(ToggleButton)({
   display: "flex",
@@ -19,11 +18,16 @@ const IconToggleButton = styled(ToggleButton)({
 });
 
 export default function ModeToggleButton() {
-  const [mode, setMode] = useRecoilState(modeState);
+  const mode = useAppStore((s) => s.mode);
+  const setMode = useAppStore((s) => s.setMode);
 
-  const changeMode = (_: any, value: "light" | "dark" | "system") => {
-    store.set("mode", value);
+  const changeMode = (
+    _: React.MouseEvent<HTMLElement>,
+    value: ThemeMode | null
+  ) => {
+    if (!value) return;
     setMode(value);
+    store.set("mode", value);
   };
 
   return (
@@ -35,32 +39,17 @@ export default function ModeToggleButton() {
       aria-labelledby="settings-mode"
       fullWidth
     >
-      <IconToggleButton
-        value="light"
-        aria-label="light"
-        data-ga-event-category="settings"
-        data-ga-event-action="light"
-      >
+      <IconToggleButton value="light" aria-label="浅色模式">
         <LightModeIcon fontSize="small" />
-        light
+        Light
       </IconToggleButton>
-      <IconToggleButton
-        value="system"
-        aria-label="system"
-        data-ga-event-category="settings"
-        data-ga-event-action="system"
-      >
+      <IconToggleButton value="system" aria-label="跟随系统">
         <SettingsBrightnessIcon fontSize="small" />
-        system
+        System
       </IconToggleButton>
-      <IconToggleButton
-        value="dark"
-        aria-label="dark"
-        data-ga-event-category="settings"
-        data-ga-event-action="dark"
-      >
+      <IconToggleButton value="dark" aria-label="深色模式">
         <DarkModeOutlinedIcon fontSize="small" />
-        dark
+        Dark
       </IconToggleButton>
     </ToggleButtonGroup>
   );

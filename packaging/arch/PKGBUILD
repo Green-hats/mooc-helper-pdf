@@ -3,7 +3,7 @@
 # The build step compiles the app, package() installs it into the package layout.
 
 pkgname=mooc-helper
-pkgver=0.2.3
+pkgver=0.3.0
 pkgrel=1
 pkgdesc="Query answers for China University MOOC (mooc.icourse163.org) and export PDF revision materials"
 arch=('x86_64' 'aarch64')
@@ -31,7 +31,7 @@ build() {
   # ring 0.17.14 asm breaks with gcc 16; compile with clang
   export CC=clang
   pnpm install --frozen-lockfile --config.confirmModulesPurge=false
-  NEXT_PUBLIC_TAURI=1 pnpm tauri build --no-bundle
+  pnpm tauri build --no-bundle
 }
 
 package() {

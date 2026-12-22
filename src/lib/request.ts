@@ -1,70 +1,88 @@
-import ky from "ky";
-import { fetch } from "@tauri-apps/plugin-http";
-import mapValues from "lodash/mapValues";
+import { isTauriEnv } from "./env";
 import store from "./store";
 
 interface RequestOptions {
   url: string;
   method?: string;
-  query?: Record<string, unknown>;
+  query?: Record<string, string | number | boolean | undefined>;
   headers?: Record<string, string>;
   body?: unknown;
   timeout?: number;
+  signal?: AbortSignal;
 }
 
-async function requestWeb<T>(options: RequestOptions) {
-  const mobToken = await store.get("mob-token");
-
-  const response = await ky(options.url, {
-    prefixUrl: "/api",
-    method: options.method,
-    headers: {
-      ...options.headers,
-      "edu-app-type": "android",
-    },
-    searchParams: {
-      ...options.query,
-      "mob-token": mobToken ?? "",
-    },
-    json: options.body,
-    timeout: options.timeout,
-  });
-
-  const data = await response.json<T>();
-
-  return data;
+function buildSearchParams(
+  query: Record<string, string | number | boolean | undefined> | undefined,
+  mobToken: string | null
+): string {
+  const params = new URLSearchParams();
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) {
+        params.set(key, String(value));
+      }
+    }
+  }
+  params.set("mob-token", mobToken ?? "");
+  return params.toString();
 }
 
-async function requestTauri<T>(options: RequestOptions) {
-  const { url, query, body, timeout } = options;
-
+async function requestWeb<T>(options: RequestOptions): Promise<T> {
   const mobToken = await store.get("mob-token");
+  const searchParams = buildSearchParams(options.query, mobToken);
+  const target = `/api/${options.url}?${searchParams}`;
 
-  const handledQuery = mapValues(
-    {
-      ...query,
-      "mob-token": mobToken ?? "",
-    },
-    (value) => String(value)
-  );
-
-  const searchParams = new URLSearchParams(handledQuery).toString();
-  const baseUrl = `https://www.icourse163.org/${url}`;
-  const target = searchParams ? `${baseUrl}?${searchParams}` : baseUrl;
+  const headers: Record<string, string> = {
+    ...options.headers,
+    "edu-app-type": "android",
+  };
+  if (options.body != null) {
+    headers["Content-Type"] = "application/json";
+  }
 
   const response = await fetch(target, {
     method: options.method ?? "GET",
-    headers: {
-      ...options.headers,
-      "edu-app-type": "android",
-    },
-    body: body != null ? JSON.stringify(body) : undefined,
-    connectTimeout: timeout,
+    headers,
+    body: options.body != null ? JSON.stringify(options.body) : undefined,
+    signal: options.signal,
   });
 
-  return (await response.json()) as unknown as T;
+  if (!response.ok) {
+    throw new Error(`请求失败 (HTTP ${response.status})`);
+  }
+
+  return (await response.json()) as T;
 }
 
-const request = process.env.NEXT_PUBLIC_TAURI ? requestTauri : requestWeb;
+async function requestTauri<T>(options: RequestOptions): Promise<T> {
+  const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http");
+  const mobToken = await store.get("mob-token");
+  const searchParams = buildSearchParams(options.query, mobToken);
+  const target = `https://www.icourse163.org/${options.url}?${searchParams}`;
 
-export default request;
+  const headers: Record<string, string> = {
+    ...options.headers,
+    "edu-app-type": "android",
+  };
+  if (options.body != null) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const response = await tauriFetch(target, {
+    method: options.method ?? "GET",
+    headers,
+    body: options.body != null ? JSON.stringify(options.body) : undefined,
+    connectTimeout: options.timeout,
+    signal: options.signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(`请求失败 (HTTP ${response.status})`);
+  }
+
+  return (await response.json()) as T;
+}
+
+export default function request<T>(options: RequestOptions): Promise<T> {
+  return isTauriEnv() ? requestTauri<T>(options) : requestWeb<T>(options);
+}

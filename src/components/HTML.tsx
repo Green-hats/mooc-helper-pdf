@@ -1,69 +1,64 @@
-import type { HTMLReactParserOptions, Element } from "html-react-parser";
-import * as React from "react";
-// import Image from "next/image";
+import type { HTMLReactParserOptions, Element, DOMNode } from "html-react-parser";
 import parse, { domToReact } from "html-react-parser";
+import { rewriteImageUrls } from "@/utils";
 
-// const regExp = /width: (?<width>[1-9]+)px; height: (?<height>[1-9]+)px;/;
-
-// https://github.com/lujunji-xiaolu/mooc-helper/issues/10
-const rewriteAddressMap = new Map([
-  [/img[0-2]\.ph\.126\.net/g, "img-ph-mirror.nosdn.127.net"],
-]);
-
-const parseStyles = (styles: string = ""): { [key: string]: string } => {
+const parseStyles = (styles: string = ""): Record<string, string> => {
   return styles
     .split(";")
-    .filter((style) => style.split(":").length === 2)
-    .map((style) => [
-      style
-        .split(":")[0]
-        .trim()
-        .replace(/-./g, (c) => c.substring(1).toUpperCase()),
-      style.split(":")[1].trim(),
-    ])
-    .reduce(
-      (styleObj, style) => ({
-        ...styleObj,
-        [style[0]]: style[1],
-      }),
-      {}
-    );
+    .filter((style) => style.includes(":"))
+    .reduce<Record<string, string>>((styleObj, style) => {
+      const colonIdx = style.indexOf(":");
+      const rawProp = style.slice(0, colonIdx).trim();
+      const rawVal = style.slice(colonIdx + 1).trim();
+      if (!rawProp || !rawVal) return styleObj;
+      const camelProp = rawProp.replace(/-([a-z])/g, (_, c: string) =>
+        c.toUpperCase()
+      );
+      styleObj[camelProp] = rawVal;
+      return styleObj;
+    }, {});
 };
 
 const options: HTMLReactParserOptions = {
   replace(domNode) {
-    if (domNode.type === "tag" && (domNode as Element).tagName === "span") {
-      const { attribs, children } = domNode as Element;
-      return (
-        <span style={parseStyles(attribs.style)}>
-          {domToReact(children, options)}
-        </span>
-      );
+    if (domNode.type === "tag") {
+      const el = domNode as Element;
+      if (el.tagName === "span") {
+        return (
+          <span style={parseStyles(el.attribs?.style)}>
+            {domToReact(el.children as DOMNode[], options)}
+          </span>
+        );
+      }
+      if (el.tagName === "p") {
+        return (
+          <span style={{ display: "block", ...parseStyles(el.attribs?.style) }}>
+            {domToReact(el.children as DOMNode[], options)}
+          </span>
+        );
+      }
+      if (el.tagName === "img") {
+        return (
+          <img
+            src={el.attribs?.src}
+            alt={el.attribs?.alt ?? ""}
+            referrerPolicy="no-referrer"
+            style={{
+              maxWidth: "100%",
+              height: "auto",
+              verticalAlign: "middle",
+              ...parseStyles(el.attribs?.style),
+            }}
+          />
+        );
+      }
     }
-    if (domNode.type === "tag" && (domNode as Element).tagName === "p") {
-      const { attribs, children } = domNode as Element;
-      return (
-        <span style={{ display: "block", ...parseStyles(attribs.style) }}>
-          {domToReact(children, options)}
-        </span>
-      );
-    }
-    // if (domNode.type === "tag" && (domNode as Element).tagName === "img") {
-    //   const { attribs } = domNode as Element;
-    //   const execArray = regExp.exec(attribs.style);
-    //   if (execArray && execArray.groups) {
-    //     const width = window.parseInt(execArray.groups.width, 10);
-    //     const height = window.parseInt(execArray.groups.height, 10);
-    //     return <Image src={attribs.src} alt="" width={width} height={height} />;
-    //   }
-    // }
+    return undefined;
   },
 };
 
-export default function HTML({ html }: { html: string }) {
-  for (const [searchValue, replaceValue] of rewriteAddressMap) {
-    html = html.replaceAll(searchValue, replaceValue);
-  }
-
-  return <>{parse(html, options)}</>;
+export default function HTML({ html }: { html?: string | null }) {
+  if (!html) return null;
+  const rewritten = rewriteImageUrls(html);
+  return <>{parse(rewritten, options)}</>;
 }

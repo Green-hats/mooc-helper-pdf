@@ -1,4 +1,3 @@
-import * as React from "react";
 import Drawer from "@mui/material/Drawer";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
@@ -7,9 +6,10 @@ import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import { styled } from "@mui/material/styles";
 import ModeToggleButton from "./ModeToggleButton";
 import MobToken from "./MobToken";
-import { styled } from "@mui/material/styles";
+import { useAppStore } from "@/store/useAppStore";
 
 const Heading = styled(Typography)(({ theme }) => ({
   margin: "20px 0 10px",
@@ -21,11 +21,11 @@ const Heading = styled(Typography)(({ theme }) => ({
 }));
 
 export default function Settings() {
-  const [open, setOpen] = React.useState(false);
+  const open = useAppStore((s) => s.settingsOpen);
+  const setSettingsOpen = useAppStore((s) => s.setSettingsOpen);
 
-  const onClose = () => setOpen(false);
-
-  const onOpen = () => setOpen(true);
+  const onClose = () => setSettingsOpen(false);
+  const onOpen = () => setSettingsOpen(true);
 
   return (
     <>
@@ -38,11 +38,13 @@ export default function Settings() {
         anchor="right"
         onClose={onClose}
         open={open}
-        PaperProps={{
-          elevation: 0,
-          sx: {
-            width: { xs: 310, sm: 360 },
-            borderRadius: "10px 0px 0px 10px",
+        slotProps={{
+          paper: {
+            elevation: 0,
+            sx: {
+              width: { xs: 310, sm: 360 },
+              borderRadius: "10px 0px 0px 10px",
+            },
           },
         }}
       >
@@ -57,17 +59,17 @@ export default function Settings() {
           <Typography variant="body1" fontWeight="500">
             设置
           </Typography>
-          <IconButton color="inherit" onClick={onClose} edge="end">
+          <IconButton color="inherit" onClick={onClose} edge="end" aria-label="关闭设置">
             <CloseIcon color="primary" fontSize="small" />
           </IconButton>
         </Box>
         <Divider />
-        <Box sx={{ pl: 2, pr: 2 }}>
+        <Box sx={{ px: 2, pb: 3 }}>
           <Heading gutterBottom id="settings-mode">
             主题
           </Heading>
           <ModeToggleButton />
-          <Heading gutterBottom id="settings-mode">
+          <Heading gutterBottom id="settings-mob-token">
             mob-token
           </Heading>
           <MobToken />
