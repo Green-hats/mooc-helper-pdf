@@ -16,6 +16,23 @@
 - 支持浅色 / 深色 / 跟随系统主题
 - 网页版（Vercel Edge 代理）+ 跨平台桌面端（macOS / Windows / Linux）
 
+## 界面预览
+
+### 浅色模式
+
+![浅色模式预览](./docs/media/preview-light.png)
+
+### 深色模式
+
+![深色模式预览](./docs/media/preview-dark.png)
+
+<details>
+<summary>查看更多：课程列表</summary>
+
+![课程列表预览](./docs/media/preview-courses.png)
+
+</details>
+
 ## 技术栈
 
 - **前端**：Vite 6 + React 19 + TypeScript 5 + MUI v7 + Zustand
