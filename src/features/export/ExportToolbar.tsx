@@ -99,13 +99,6 @@ export function ExportToolbar({ title, mocPaperDto }: ExportToolbarProps) {
               : theme.palette.grey[50],
         })}
       >
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ userSelect: "none", whiteSpace: "nowrap", mr: 0.25 }}
-        >
-          导出：
-        </Typography>
         {loading && <CircularProgress size={14} sx={{ mr: 0.25 }} />}
         <Tooltip title="打印 / 另存为 PDF">
           <IconButton
